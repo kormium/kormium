@@ -294,6 +294,7 @@ abstract interface io.github.kormium/SuspendSqlExecutor { // io.github.kormium/S
 
 abstract interface io.github.kormium/TypeMapper { // io.github.kormium/TypeMapper|null[0]
     abstract fun toParameter(kotlin/Any?): kotlin/Any? // io.github.kormium/TypeMapper.toParameter|toParameter(kotlin.Any?){}[0]
+    open fun toRawParameter(kotlin/Any?): kotlin/Any? // io.github.kormium/TypeMapper.toRawParameter|toRawParameter(kotlin.Any?){}[0]
 }
 
 abstract class <#A: io.github.kormium/Catalog, #B: io.github.kormium/Entity> io.github.kormium/Table { // io.github.kormium/Table|null[0]

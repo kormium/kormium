@@ -253,7 +253,7 @@ public class ScopeOf<G : Catalog, out B : Backend> internal constructor(
         handler: (ResultSet) -> R,
     ): List<R> {
         invalidates.forEach { it.markWritten() }
-        return exec.execute(sql, params, handler)
+        return exec.execute(sql, exec.typeMapper.rawParams(params), handler)
     }
 
     /** Runs a raw statement (DDL/DML) on the pinned connection, returning the affected row count. See [execute]. */
@@ -264,7 +264,7 @@ public class ScopeOf<G : Catalog, out B : Backend> internal constructor(
         invalidates: List<Table<G, *>>,
     ): Long {
         invalidates.forEach { it.markWritten() }
-        return exec.executeUpdate(sql, params)
+        return exec.executeUpdate(sql, exec.typeMapper.rawParams(params))
     }
 
     /**

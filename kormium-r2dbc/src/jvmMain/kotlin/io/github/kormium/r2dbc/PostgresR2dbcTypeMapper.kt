@@ -2,6 +2,10 @@ package io.github.kormium.r2dbc
 
 import io.github.kormium.StandardTypeMapper
 import io.github.kormium.TypeMapper
+import io.github.kormium.Vector
+import io.r2dbc.postgresql.codec.Json
+import io.r2dbc.postgresql.codec.PostgresqlObjectId
+import io.r2dbc.spi.Parameters
 import java.time.ZoneOffset
 import kotlin.time.Instant
 import kotlin.time.toJavaInstant
@@ -11,6 +15,9 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toJavaLocalDateTime
 import kotlinx.datetime.toJavaLocalTime
+import kotlinx.serialization.json.JsonElement
+import kotlin.uuid.Uuid
+import kotlin.uuid.toJavaUuid
 
 /**
  * Postgres r2dbc parameter mapping: like [io.github.kormium.PostgresJvmTypeMapper] it binds
@@ -32,5 +39,14 @@ internal object PostgresR2dbcTypeMapper : TypeMapper {
         is LocalTime -> value.toJavaLocalTime()
         is LocalDateTime -> value.toJavaLocalDateTime()
         else -> StandardTypeMapper.toParameter(value)
+    }
+
+    // Raw SQL has no dialect casts, so uuid and json bind as r2dbc-postgresql's own typed codecs.
+    override fun toRawParameter(value: Any?): Any? = when (value) {
+        is Uuid -> value.toJavaUuid()
+        is JsonElement -> Json.of(value.toString())
+        // r2dbc-postgresql has no vector codec; an unspecified type lets the server infer vector.
+        is Vector -> Parameters.`in`(PostgresqlObjectId.UNSPECIFIED, value.toString())
+        else -> super.toRawParameter(value)
     }
 }

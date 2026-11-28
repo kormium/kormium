@@ -201,6 +201,33 @@ class TableIntegrationTest {
         }
     }
 
+    /** Raw SQL binds Kotlin value types like the DSL does. */
+    @Test
+    fun testRawSqlBindsKotlinValueTypes() {
+        assumeDockerAvailable()
+        val id = Uuid.random()
+        val checks = listOf(
+            ":id = '$id'",
+            ":at = TIMESTAMP '2024-01-02 03:04:05'",
+            ":day = DATE '2024-01-02'",
+            ":time = TIME '03:04:05'",
+            ":dateTime = TIMESTAMP '2024-01-02 03:04:05'",
+            "JSON_UNQUOTE(JSON_EXTRACT(:doc, '\$.a')) = 'b'",
+        )
+        val params = mapOf(
+            "id" to id,
+            "at" to kotlin.time.Instant.parse("2024-01-02T03:04:05Z"),
+            "day" to kotlinx.datetime.LocalDate.parse("2024-01-02"),
+            "time" to kotlinx.datetime.LocalTime.parse("03:04:05"),
+            "dateTime" to kotlinx.datetime.LocalDateTime.parse("2024-01-02T03:04:05"),
+            "doc" to kotlinx.serialization.json.buildJsonObject { put("a", kotlinx.serialization.json.JsonPrimitive("b")) },
+        )
+        val typed = ItDatabase.autocommit {
+            execute("SELECT ${checks.joinToString()}", params = params, invalidates = emptyList()) { rs -> checks.indices.map { rs.getBoolean(it) } }
+        }
+        assertEquals(listOf(checks.map { true }), typed)
+    }
+
     /** Using the driver after close() throws the uniform DatabaseClosedException. */
     @Test
     fun testUseAfterCloseThrows() {

@@ -114,6 +114,44 @@ class TableIntegrationTest {
         }
     }
 
+    /** Raw SQL binds Kotlin value types like the DSL does, so a uuid column needs no `::uuid` cast. */
+    @Test
+    fun testRawSqlBindsKotlinValueTypes() {
+        assumeDockerAvailable()
+        val id = Uuid.random()
+        ItDatabase.transaction {
+            executeUpdate(
+                """INSERT INTO public.it_products (id, price, qty, "displayName") VALUES (:id, 1, 1, 'raw')""",
+                params = mapOf("id" to id),
+                invalidates = listOf(ItProducts),
+            )
+            val names = execute("""SELECT "displayName" FROM public.it_products WHERE id = :id""", params = mapOf("id" to id), invalidates = emptyList()) { it.getString(0) }
+            assertEquals(listOf("raw"), names)
+            val checks = listOf(
+                ":id = '$id'::uuid",
+                ":at = timestamptz '2024-01-02 03:04:05+00'",
+                ":day = date '2024-01-02'",
+                ":time = time '03:04:05'",
+                ":dateTime = timestamp '2024-01-02 03:04:05'",
+                ":doc ->> 'a' = 'b'",
+            )
+            val typed = execute(
+                "SELECT ${checks.joinToString()}",
+                params = mapOf(
+                    "id" to id,
+                    "at" to kotlin.time.Instant.parse("2024-01-02T03:04:05Z"),
+                    "day" to kotlinx.datetime.LocalDate.parse("2024-01-02"),
+                    "time" to kotlinx.datetime.LocalTime.parse("03:04:05"),
+                    "dateTime" to kotlinx.datetime.LocalDateTime.parse("2024-01-02T03:04:05"),
+                    "doc" to kotlinx.serialization.json.buildJsonObject { put("a", kotlinx.serialization.json.JsonPrimitive("b")) },
+                ),
+                invalidates = emptyList(),
+            ) { rs -> checks.indices.map { rs.getBoolean(it) } }
+            assertEquals(listOf(checks.map { true }), typed)
+            executeUpdate("DELETE FROM public.it_products WHERE id = :id", params = mapOf("id" to id), invalidates = listOf(ItProducts))
+        }
+    }
+
     /**
      * Regression: connections must be returned to the Hikari pool. With the leak,
      * more than ~10 calls would exhaust the default pool and block until timeout.
