@@ -21,6 +21,7 @@ public final class io/github/kormium/PostgresDriver$DefaultImpls {
 public final class io/github/kormium/PostgresJvmTypeMapper : io/github/kormium/TypeMapper {
 	public static final field INSTANCE Lio/github/kormium/PostgresJvmTypeMapper;
 	public fun toParameter (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun toRawParameter (Ljava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class io/github/kormium/database/CreateDatabaseKt {

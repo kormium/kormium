@@ -47,4 +47,13 @@ public object PostgresJvmTypeMapper : TypeMapper {
         }
         else -> StandardTypeMapper.toParameter(value)
     }
+
+    override fun toRawParameter(value: Any?): Any? = when (value) {
+        // Typed as vector, so raw SQL needs no `::vector` cast (the DSL renders one instead).
+        is Vector -> PGobject().apply {
+            type = "vector"
+            this.value = value.toString()
+        }
+        else -> super.toRawParameter(value)
+    }
 }

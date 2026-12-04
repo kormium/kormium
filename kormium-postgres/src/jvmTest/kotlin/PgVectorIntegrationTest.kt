@@ -42,6 +42,18 @@ class PgVectorIntegrationTest {
     }
 
     @Test
+    fun rawSqlBindsVectorWithoutCast() {
+        assumeDockerAvailable()
+        val id = Uuid.random()
+        val v = Vector.of(1f, 2f, 3f)
+        VecDb.transaction {
+            executeUpdate("""INSERT INTO "docs" ("id", "embedding") VALUES (:id, :v)""", params = mapOf("id" to id, "v" to v), invalidates = listOf(Docs))
+            val ids = execute("""SELECT "id" FROM "docs" WHERE "embedding" = :v AND "id" = :id""", params = mapOf("id" to id, "v" to v), invalidates = emptyList()) { it.getString(0) }
+            assertEquals(listOf(id.toString()), ids)
+        }
+    }
+
+    @Test
     fun knnOrderByReturnsNearestFirst() {
         assumeDockerAvailable()
         val near = Uuid.random()

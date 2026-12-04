@@ -28,6 +28,7 @@ kotlin {
                 // MySqlDialect + MySqlJvmTypeMapper for the MySQL r2dbc factory.
                 api(project(":kormium-mysql"))
                 implementation("org.postgresql:r2dbc-postgresql:1.1.2.RELEASE")
+                implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
                 // r2dbc-postgresql 1.1 annotates its API with JSpecify and ships the annotations
                 // as `provided`, so Kotlin needs them on the compile classpath to read the
                 // nullability off signatures like PostgresqlConnection.notifications.

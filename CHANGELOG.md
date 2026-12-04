@@ -4,6 +4,20 @@ All notable changes to Kormium are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Raw `execute` / `executeUpdate` params of Kotlin value types (`Uuid`, `Instant`, `LocalDate`,
+  `LocalTime`, `LocalDateTime`, `JsonElement`, and `Vector` on Postgres) now bind like DSL literals.
+  On JDBC and r2dbc they used to reach the driver unmapped and fail, e.g. "Can't infer the SQL type
+  to use for an instance of kotlin.uuid.Uuid". Other values are still passed to the driver untouched.
+
+### Added
+
+- `TypeMapper.toRawParameter`, the raw-SQL counterpart of `toParameter`. It maps the core Kotlin
+  value types by default; a backend overrides it for the types of its own modules.
+
 ## [0.15.0-beta01] — Typed backend capabilities
 
 *Prerelease.* `BackendDatabase<G, B>`, the `Backend` tags and the `ScopeOf` / `QueryBuilderOf`

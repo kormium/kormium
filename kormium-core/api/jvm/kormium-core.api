@@ -995,6 +995,7 @@ public final class io/github/kormium/StandardDialect : io/github/kormium/Dialect
 public final class io/github/kormium/StandardTypeMapper : io/github/kormium/TypeMapper {
 	public static final field INSTANCE Lio/github/kormium/StandardTypeMapper;
 	public fun toParameter (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun toRawParameter (Ljava/lang/Object;)Ljava/lang/Object;
 }
 
 public abstract interface class io/github/kormium/StringExpr : io/github/kormium/Operand {
@@ -1122,6 +1123,11 @@ public final class io/github/kormium/TransactionIsolation : java/lang/Enum {
 
 public abstract interface class io/github/kormium/TypeMapper {
 	public abstract fun toParameter (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun toRawParameter (Ljava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class io/github/kormium/TypeMapper$DefaultImpls {
+	public static fun toRawParameter (Lio/github/kormium/TypeMapper;Ljava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class io/github/kormium/UniqueViolationException : io/github/kormium/QueryException {

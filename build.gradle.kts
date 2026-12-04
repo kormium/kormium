@@ -29,9 +29,6 @@ buildscript {
     repositories {
         google()
         mavenCentral()
-        maven {
-            url = uri("https://maven.pkg.jetbrains.space/public/p/ktor/eap")
-        }
     }
     dependencies {
         // Kotlin Gradle plugin for all modules (they apply kotlin("multiplatform") without a version).
@@ -51,9 +48,6 @@ allprojects {
     repositories {
         google()
         mavenCentral()
-        maven {
-            url = uri("https://maven.pkg.jetbrains.space/public/p/ktor/eap")
-        }
     }
 }
 

@@ -76,8 +76,10 @@ PostgreSQL notes:
 
 - On JVM, parameters are bound as properly-typed JDBC objects (uuid, numeric,
   timestamptz, jsonb, ...), so server-prepared statements execute in a single protocol
-  round-trip. **Raw SQL** that binds a `String` to a non-text column must cast it
-  explicitly — `WHERE id = :id::uuid` — or pass a typed value; DSL queries need nothing.
+  round-trip. **Raw SQL** params of Kotlin value types (`Uuid`, `Instant`, `LocalDate`,
+  `LocalTime`, `LocalDateTime`, `JsonElement`, `Vector`) bind typed too, on JDBC and r2dbc,
+  so `WHERE id = :id` with a `Uuid` needs no cast. A `String` bound to a non-text column must
+  still cast explicitly — `WHERE id = :id::uuid`; DSL queries need nothing.
 - On Kotlin/Native, libpq sends parameters as text and the dialect adds the needed
   `::type` casts.
 

@@ -25,6 +25,7 @@ public final class io/github/kormium/MySqlExceptionTranslatorKt {
 public final class io/github/kormium/MySqlJvmTypeMapper : io/github/kormium/TypeMapper {
 	public static final field INSTANCE Lio/github/kormium/MySqlJvmTypeMapper;
 	public fun toParameter (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun toRawParameter (Ljava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class io/github/kormium/database/CreateDatabaseKt {
